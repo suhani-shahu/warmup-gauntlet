@@ -1,9 +1,15 @@
 import * as Phaser from 'phaser';
+import { session } from '../core/session';
 
 const ROUND_MS = 15000;
+/** Hits needed at 100% accuracy to reach a score of 100. */
+const HITS_FOR_FULL_SCORE = 25;
 
 export class FlickScene extends Phaser.Scene {
-    private score = 0;
+    private hits = 0;
+    private misses = 0;
+    private hitTimes: number[] = [];
+    private targetShownAt = 0;
     private startTime = 0;
     private finished = false;
     private scoreText!: Phaser.GameObjects.Text;
@@ -16,11 +22,13 @@ export class FlickScene extends Phaser.Scene {
 
     create(): void {
         const { width } = this.scale;
-        this.score = 0;
+        this.hits = 0;
+        this.misses = 0;
+        this.hitTimes = [];
         this.finished = false;
         this.startTime = this.time.now;
 
-        this.scoreText = this.add.text(24, 20, 'Score: 0', { fontSize: '36px', color: '#ffffff' });
+        this.scoreText = this.add.text(24, 20, 'Hits: 0', { fontSize: '36px', color: '#ffffff' });
         this.timerText = this.add
             .text(width - 24, 20, '15', { fontSize: '36px', color: '#ff4655' })
             .setOrigin(1, 0);
@@ -28,10 +36,18 @@ export class FlickScene extends Phaser.Scene {
         this.target = this.add.circle(0, 0, 36, 0xff4655).setInteractive({ useHandCursor: true });
         this.target.on('pointerdown', () => {
             if (this.finished) return;
-            this.score += 1;
-            this.scoreText.setText(`Score: ${this.score}`);
+            this.hits += 1;
+            this.hitTimes.push(this.time.now - this.targetShownAt);
+            this.scoreText.setText(`Hits: ${this.hits}`);
             this.moveTarget();
         });
+
+        // A click that lands on nothing counts as a miss.
+        this.input.on('pointerdown', (_pointer: Phaser.Input.Pointer, over: unknown[]) => {
+            if (this.finished) return;
+            if (over.length === 0) this.misses += 1;
+        });
+
         this.moveTarget();
     }
 
@@ -51,28 +67,31 @@ export class FlickScene extends Phaser.Scene {
             Phaser.Math.Between(80, width - 80),
             Phaser.Math.Between(110, height - 80),
         );
+        this.targetShownAt = this.time.now;
     }
 
     private endRound(): void {
         this.finished = true;
-        this.target.destroy();
-        const { width, height } = this.scale;
 
-        this.add
-            .text(width / 2, height / 2 - 40, `Time's up! Score: ${this.score}`, {
-                fontSize: '64px',
-                color: '#ffffff',
-            })
-            .setOrigin(0.5);
-        this.add
-            .text(width / 2, height / 2 + 40, 'Click to go back to menu', {
-                fontSize: '30px',
-                color: '#ff4655',
-            })
-            .setOrigin(0.5);
+        const clicks = this.hits + this.misses;
+        const accuracy = clicks === 0 ? 0 : this.hits / clicks;
+        const avgHitMs =
+            this.hitTimes.length === 0
+                ? 0
+                : this.hitTimes.reduce((sum, t) => sum + t, 0) / this.hitTimes.length;
+        const score = Math.min(100, Math.round((this.hits * accuracy * 100) / HITS_FOR_FULL_SCORE));
 
-        this.time.delayedCall(400, () => {
-            this.input.once('pointerdown', () => this.scene.start('MenuScene'));
+        session.add({
+            id: 'flick',
+            score,
+            summary: `Hits ${this.hits}   Misses ${this.misses}   Accuracy ${Math.round(accuracy * 100)}%   Avg ${Math.round(avgHitMs)} ms`,
+            details: {
+                hits: this.hits,
+                misses: this.misses,
+                accuracyPct: Math.round(accuracy * 100),
+                avgHitMs: Math.round(avgHitMs),
+            },
         });
-    }
+
+        this.scene.start('ReactionScene');    }
 }

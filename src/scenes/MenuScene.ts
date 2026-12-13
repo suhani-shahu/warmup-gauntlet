@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { session } from '../core/session';
 
 export class MenuScene extends Phaser.Scene {
     constructor() {
@@ -24,6 +25,7 @@ export class MenuScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         this.input.once('pointerdown', () => {
+            session.reset();
             this.scene.start('FlickScene');
         });
     }

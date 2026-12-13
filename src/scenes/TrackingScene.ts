@@ -102,6 +102,5 @@ export class TrackingScene extends Phaser.Scene {
             details: { onTargetPct: Math.round(pct), onTargetMs: Math.round(this.onTargetMs) },
         });
 
-        this.scene.start('ResultsScene');
-    }
+        this.scene.start('MemoryScene');    }
 }

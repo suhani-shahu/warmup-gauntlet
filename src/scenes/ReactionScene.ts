@@ -8,6 +8,8 @@ const MAX_WAIT_MS = 3000;
 const BEST_MS = 180;
 /** Average reaction time that gives a score of 0. */
 const WORST_MS = 700;
+/** Faster than this is not humanly possible, so it counts as anticipating. */
+const MIN_HUMAN_MS = 100;
 /** Score points lost for each false start. */
 const FALSE_START_PENALTY = 10;
 
@@ -67,13 +69,13 @@ export class ReactionScene extends Phaser.Scene {
     private onClick(): void {
         if (this.phase === 'waiting') {
             this.waitEvent?.remove(false);
-            this.falseStarts += 1;
-            this.phase = 'feedback';
-            this.msg.setText('Too early!');
-            this.sub.setText('This round will be repeated');
-            this.time.delayedCall(900, () => this.startTrial());
+            this.registerFalseStart();
         } else if (this.phase === 'ready') {
             const reaction = Math.round(performance.now() - this.goAt);
+            if (reaction < MIN_HUMAN_MS) {
+                this.registerFalseStart();
+                return;
+            }
             this.reactionTimes.push(reaction);
             this.completed += 1;
             this.phase = 'feedback';
@@ -84,6 +86,14 @@ export class ReactionScene extends Phaser.Scene {
                 else this.startTrial();
             });
         }
+    }
+
+    private registerFalseStart(): void {
+        this.falseStarts += 1;
+        this.phase = 'feedback';
+        this.msg.setText('Too early!');
+        this.sub.setText('This round will be repeated');
+        this.time.delayedCall(900, () => this.startTrial());
     }
 
     private finish(): void {

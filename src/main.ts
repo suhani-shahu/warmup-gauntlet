@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { MenuScene } from './scenes/MenuScene';
 import { FlickScene } from './scenes/FlickScene';
 import { ReactionScene } from './scenes/ReactionScene';
+import { TrackingScene } from './scenes/TrackingScene';
 import { ResultsScene } from './scenes/ResultsScene';
 
 new Phaser.Game({
@@ -15,6 +16,6 @@ new Phaser.Game({
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
-    scene: [MenuScene, FlickScene, ReactionScene, ResultsScene],
+    scene: [MenuScene, FlickScene, ReactionScene, TrackingScene, ResultsScene],
     }
 );

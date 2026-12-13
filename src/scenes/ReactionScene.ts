@@ -99,6 +99,5 @@ export class ReactionScene extends Phaser.Scene {
             details: { avgMs: Math.round(avg), bestMs: best, falseStarts: this.falseStarts },
         });
 
-        this.scene.start('ResultsScene');
-    }
+        this.scene.start('TrackingScene');    }
 }

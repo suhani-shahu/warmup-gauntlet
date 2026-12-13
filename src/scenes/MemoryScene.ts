@@ -25,7 +25,7 @@ export class MemoryScene extends Phaser.Scene {
     private sequence: number[] = [];
     private inputIndex = 0;
     private longest = 0;
-    private startTime = 0;
+    private elapsedMs = 0;
     private finished = false;
     private phase: Phase = 'feedback';
     private infoText!: Phaser.GameObjects.Text;
@@ -43,7 +43,7 @@ export class MemoryScene extends Phaser.Scene {
         this.inputIndex = 0;
         this.longest = 0;
         this.finished = false;
-        this.startTime = this.time.now;
+        this.elapsedMs = 0;
 
         this.lengthText = this.add.text(24, 20, '', { fontSize: '36px', color: '#ffffff' });
         this.timerText = this.add
@@ -79,9 +79,10 @@ export class MemoryScene extends Phaser.Scene {
         this.startLevel();
     }
 
-    update(): void {
+    update(_time: number, delta: number): void {
         if (this.finished) return;
-        const left = TOTAL_MS - (this.time.now - this.startTime);
+        this.elapsedMs += delta;
+        const left = TOTAL_MS - this.elapsedMs;
         if (left <= 0) {
             this.endRound();
             return;
@@ -151,6 +152,5 @@ export class MemoryScene extends Phaser.Scene {
             details: { longestSequence: this.longest },
         });
 
-        this.scene.start('ResultsScene');
-    }
+        this.scene.start('DecisionScene');    }
 }

@@ -10,7 +10,7 @@ export class FlickScene extends Phaser.Scene {
     private misses = 0;
     private hitTimes: number[] = [];
     private targetShownAt = 0;
-    private startTime = 0;
+    private elapsedMs = 0;
     private finished = false;
     private scoreText!: Phaser.GameObjects.Text;
     private timerText!: Phaser.GameObjects.Text;
@@ -26,8 +26,7 @@ export class FlickScene extends Phaser.Scene {
         this.misses = 0;
         this.hitTimes = [];
         this.finished = false;
-        this.startTime = this.time.now;
-
+        this.elapsedMs = 0;
         this.scoreText = this.add.text(24, 20, 'Hits: 0', { fontSize: '36px', color: '#ffffff' });
         this.timerText = this.add
             .text(width - 24, 20, '15', { fontSize: '36px', color: '#ff4655' })
@@ -37,8 +36,7 @@ export class FlickScene extends Phaser.Scene {
         this.target.on('pointerdown', () => {
             if (this.finished) return;
             this.hits += 1;
-            this.hitTimes.push(this.time.now - this.targetShownAt);
-            this.scoreText.setText(`Hits: ${this.hits}`);
+            this.hitTimes.push(performance.now() - this.targetShownAt);            this.scoreText.setText(`Hits: ${this.hits}`);
             this.moveTarget();
         });
 
@@ -51,9 +49,10 @@ export class FlickScene extends Phaser.Scene {
         this.moveTarget();
     }
 
-    update(): void {
+    update(_time: number, delta: number): void {
         if (this.finished) return;
-        const left = ROUND_MS - (this.time.now - this.startTime);
+        this.elapsedMs += delta;
+        const left = ROUND_MS - this.elapsedMs;
         if (left <= 0) {
             this.endRound();
             return;
@@ -67,8 +66,7 @@ export class FlickScene extends Phaser.Scene {
             Phaser.Math.Between(80, width - 80),
             Phaser.Math.Between(110, height - 80),
         );
-        this.targetShownAt = this.time.now;
-    }
+        this.targetShownAt = performance.now();    }
 
     private endRound(): void {
         this.finished = true;

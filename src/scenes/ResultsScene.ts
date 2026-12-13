@@ -13,7 +13,7 @@ export class ResultsScene extends Phaser.Scene {
             .text(width / 2, 70, 'RESULTS', { fontSize: '60px', color: '#ffffff', fontStyle: 'bold' })
             .setOrigin(0.5);
 
-        let y = 160;
+        let y = 150;
         for (const r of session.results) {
             this.add
                 .text(width / 2, y, `${r.id.toUpperCase()}  -  Score ${r.score}/100`, {
@@ -24,7 +24,7 @@ export class ResultsScene extends Phaser.Scene {
             this.add
                 .text(width / 2, y + 48, r.summary, { fontSize: '26px', color: '#cfd8dc' })
                 .setOrigin(0.5);
-            y += 110;
+            y += 100;
         }
 
         this.add

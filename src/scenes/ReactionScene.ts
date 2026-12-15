@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { session } from '../core/session';
-
+import { finishChallenge } from '../core/flow';
 const TRIALS = 5;
 const MIN_WAIT_MS = 1000;
 const MAX_WAIT_MS = 3000;
@@ -109,5 +109,5 @@ export class ReactionScene extends Phaser.Scene {
             details: { avgMs: Math.round(avg), bestMs: best, falseStarts: this.falseStarts },
         });
 
-        this.scene.start('TrackingScene');    }
+        finishChallenge(this, 'reaction');   }
 }

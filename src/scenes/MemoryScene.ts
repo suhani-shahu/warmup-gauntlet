@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { session } from '../core/session';
-
+import { finishChallenge } from '../core/flow';
 /** Hard time cap for the whole challenge. */
 const TOTAL_MS = 40000;
 const START_LENGTH = 3;
@@ -152,5 +152,5 @@ export class MemoryScene extends Phaser.Scene {
             details: { longestSequence: this.longest },
         });
 
-        this.scene.start('DecisionScene');    }
+        finishChallenge(this, 'memory'); }
 }

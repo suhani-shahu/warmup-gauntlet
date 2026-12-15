@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { session } from '../core/session';
-
+import { finishChallenge } from '../core/flow';
 const ROUND_MS = 15000;
 /** Hits needed at 100% accuracy to reach a score of 100. */
 const HITS_FOR_FULL_SCORE = 25;
@@ -91,5 +91,5 @@ export class FlickScene extends Phaser.Scene {
             },
         });
 
-        this.scene.start('ReactionScene');    }
+        finishChallenge(this, 'flick');  }
 }

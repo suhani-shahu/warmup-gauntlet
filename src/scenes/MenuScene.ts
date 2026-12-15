@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { session } from '../core/session';
-
+import { startChallenge } from '../core/flow';
 export class MenuScene extends Phaser.Scene {
     constructor() {
         super('MenuScene');
@@ -26,7 +26,7 @@ export class MenuScene extends Phaser.Scene {
 
         this.input.once('pointerdown', () => {
             session.reset();
-            this.scene.start('FlickScene');
+            startChallenge(this, 0);
         });
     }
 }

@@ -1,11 +1,14 @@
 import * as Phaser from 'phaser';
 import { session } from '../core/session';
+import { finishChallenge } from '../core/flow';
 
 const ROUND_MS = 20000;
 const SPAWN_MS = 800;
 const LIFETIME_MS = 1100;
 const ENEMY_CHANCE = 0.6;
 const SIZE = 36;
+/** Minimum distance between the centres of two targets on screen, so they never overlap. */
+const MIN_GAP = SIZE * 4;
 
 const COLOR_ENEMY = 0xff4655;
 const COLOR_ALLY = 0x3ec6e0;
@@ -23,6 +26,7 @@ export class DecisionScene extends Phaser.Scene {
     private enemiesMissed = 0;
     private friendlyHits = 0;
     private alliesSpared = 0;
+    private items: Item[] = [];
     private timerText!: Phaser.GameObjects.Text;
     private statsText!: Phaser.GameObjects.Text;
 
@@ -38,9 +42,10 @@ export class DecisionScene extends Phaser.Scene {
         this.enemiesMissed = 0;
         this.friendlyHits = 0;
         this.alliesSpared = 0;
+        this.items = [];
 
         this.add
-            .text(width / 2, 24, 'Click the RED circles. Never click the BLUE squares.', {
+            .text(width / 2, 68, 'Click the RED circles. Never click the BLUE squares.', {
                 fontSize: '30px',
                 color: '#cfd8dc',
             })
@@ -67,9 +72,7 @@ export class DecisionScene extends Phaser.Scene {
 
     private spawn(): void {
         if (this.finished) return;
-        const { width, height } = this.scale;
-        const x = Phaser.Math.Between(100, width - 100);
-        const y = Phaser.Math.Between(120, height - 100);
+        const { x, y } = this.pickPosition();
         const enemy = Phaser.Math.FloatBetween(0, 1) < ENEMY_CHANCE;
 
         const shape: Phaser.GameObjects.Shape = enemy
@@ -78,13 +81,31 @@ export class DecisionScene extends Phaser.Scene {
         shape.setInteractive({ useHandCursor: true });
 
         const item: Item = { shape, enemy, resolved: false };
+        this.items.push(item);
         shape.on('pointerdown', () => this.resolve(item, true));
         this.time.delayedCall(LIFETIME_MS, () => this.resolve(item, false));
+    }
+
+    /** Picks a random spot that is not too close to any target already on screen. */
+    private pickPosition(): { x: number; y: number } {
+        const { width, height } = this.scale;
+        let x = 0;
+        let y = 0;
+        for (let attempt = 0; attempt < 30; attempt++) {
+            x = Phaser.Math.Between(100, width - 100);
+            y = Phaser.Math.Between(150, height - 100);
+            const clear = this.items.every(
+                (other) => Phaser.Math.Distance.Between(x, y, other.shape.x, other.shape.y) > MIN_GAP,
+            );
+            if (clear) break;
+        }
+        return { x, y };
     }
 
     private resolve(item: Item, clicked: boolean): void {
         if (item.resolved || this.finished) return;
         item.resolved = true;
+        this.items = this.items.filter((other) => other !== item);
         item.shape.destroy();
 
         if (clicked) {
@@ -128,6 +149,6 @@ export class DecisionScene extends Phaser.Scene {
             },
         });
 
-        this.scene.start('ResultsScene');
+        finishChallenge(this, 'decision');
     }
 }

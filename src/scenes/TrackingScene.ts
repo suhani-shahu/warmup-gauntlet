@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { session } from '../core/session';
-
+import { finishChallenge } from '../core/flow';
 const ROUND_MS = 15000;
 const TARGET_RADIUS = 55;
 const MIN_SPEED = 220;
@@ -31,7 +31,7 @@ export class TrackingScene extends Phaser.Scene {
         this.finished = false;
 
         this.add
-            .text(width / 2, 24, 'Keep your cursor on the target', { fontSize: '30px', color: '#cfd8dc' })
+            .text(width / 2, 68, 'Keep your cursor on the target', { fontSize: '30px', color: '#cfd8dc' })
             .setOrigin(0.5, 0);
         this.onTargetText = this.add.text(24, 20, 'On target: 0%', { fontSize: '36px', color: '#ffffff' });
         this.timerText = this.add
@@ -85,7 +85,7 @@ export class TrackingScene extends Phaser.Scene {
         const { width, height } = this.scale;
         this.waypoint.set(
             Phaser.Math.Between(100, width - 100),
-            Phaser.Math.Between(130, height - 100),
+            Phaser.Math.Between(170, height - 100),
         );
     }
 
@@ -102,5 +102,5 @@ export class TrackingScene extends Phaser.Scene {
             details: { onTargetPct: Math.round(pct), onTargetMs: Math.round(this.onTargetMs) },
         });
 
-        this.scene.start('MemoryScene');    }
+        finishChallenge(this, 'tracking');   }
 }

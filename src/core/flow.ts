@@ -15,7 +15,7 @@ export const FLOW: ChallengeInfo[] = [
     { id: 'reaction', scene: 'ReactionScene', title: 'REACTION', instruction: 'Click the moment the screen turns green' },
     { id: 'tracking', scene: 'TrackingScene', title: 'TRACKING', instruction: 'Keep your cursor on the moving target' },
     { id: 'memory', scene: 'MemoryScene', title: 'MEMORY', instruction: 'Repeat the sequence of flashing tiles' },
-    { id: 'decision', scene: 'DecisionScene', title: 'DECISION', instruction: 'Hit the red circles, spare the blue squares' },
+    { id: 'decision', scene: 'DecisionScene', title: 'DECISION', instruction: 'Hit the red Glitchlings, spare the blue Pixel Pals' },
 ];
 
 /** Shows the intro card for the challenge at `index`, or the results if there are no more. */

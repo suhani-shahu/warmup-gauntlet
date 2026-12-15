@@ -6,15 +6,13 @@ const ROUND_MS = 20000;
 const SPAWN_MS = 800;
 const LIFETIME_MS = 1100;
 const ENEMY_CHANCE = 0.6;
-const SIZE = 36;
+/** Half the width of a character picture (the pictures are 96 px wide). */
+const SIZE = 48;
 /** Minimum distance between the centres of two targets on screen, so they never overlap. */
-const MIN_GAP = SIZE * 4;
-
-const COLOR_ENEMY = 0xff4655;
-const COLOR_ALLY = 0x3ec6e0;
+const MIN_GAP = SIZE * 3;
 
 interface Item {
-    shape: Phaser.GameObjects.Shape;
+    shape: Phaser.GameObjects.Image;
     enemy: boolean;
     resolved: boolean;
 }
@@ -45,7 +43,7 @@ export class DecisionScene extends Phaser.Scene {
         this.items = [];
 
         this.add
-            .text(width / 2, 68, 'Click the RED circles. Never click the BLUE squares.', {
+            .text(width / 2, 68, 'Shoot the red Glitchlings. Spare the blue Pixel Pals!', {
                 fontSize: '30px',
                 color: '#cfd8dc',
             })
@@ -75,10 +73,11 @@ export class DecisionScene extends Phaser.Scene {
         const { x, y } = this.pickPosition();
         const enemy = Phaser.Math.FloatBetween(0, 1) < ENEMY_CHANCE;
 
-        const shape: Phaser.GameObjects.Shape = enemy
-            ? this.add.circle(x, y, SIZE, COLOR_ENEMY)
-            : this.add.rectangle(x, y, SIZE * 2, SIZE * 2, COLOR_ALLY);
-        shape.setInteractive({ useHandCursor: true });
+        const shape = this.add
+            .image(x, y, enemy ? 'enemy' : 'ally')
+            .setInteractive({ useHandCursor: true });
+        // Small pop-in so new characters catch the eye.
+        this.tweens.add({ targets: shape, scale: { from: 0.3, to: 1 }, duration: 140, ease: 'Back.Out' });
 
         const item: Item = { shape, enemy, resolved: false };
         this.items.push(item);
